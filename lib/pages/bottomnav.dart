@@ -19,13 +19,13 @@ class _BottomNavState extends State<BottomNav> {
   late Widget currentPage;
   late Home homepage;
   late Profile profile;
-  late Order order;
+  late OrdersPage order;
   late Wallet wallet;
 
   @override
   void initState() {
     homepage = Home();
-    order = Order();
+    order = OrdersPage();
     profile = Profile();
     wallet = Wallet();
     pages = [homepage, order, wallet, profile];
