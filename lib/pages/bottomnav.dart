@@ -4,6 +4,7 @@ import 'package:food_delivery_app/pages/home.dart';
 import 'package:food_delivery_app/pages/order.dart';
 import 'package:food_delivery_app/pages/profile.dart';
 import 'package:food_delivery_app/pages/wallet.dart';
+import 'package:food_delivery_app/pages/profile.dart';
 
 class BottomNav extends StatefulWidget {
   const BottomNav({super.key});
@@ -21,6 +22,7 @@ class _BottomNavState extends State<BottomNav> {
   late Profile profile;
   late OrdersPage order;
   late Wallet wallet;
+  late Profile profilePage;
 
   @override
   void initState() {
@@ -28,7 +30,8 @@ class _BottomNavState extends State<BottomNav> {
     order = OrdersPage();
     profile = Profile();
     wallet = Wallet();
-    pages = [homepage, order, wallet, profile];
+    profilePage = Profile();
+    pages = [homepage, order, wallet, profilePage];
     super.initState();
   }
 

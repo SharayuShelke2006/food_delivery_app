@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:cloudinary_public/cloudinary_public.dart';
 import 'package:food_delivery_app/services/database.dart';
 import 'package:food_delivery_app/pages/order.dart';
+import 'package:food_delivery_app/pages/add_address_dialog.dart';
+import 'package:food_delivery_app/pages/address_page.dart';
 
 Uint8List? imageBytes;
 XFile? pickedImage;
@@ -260,6 +262,14 @@ Stack(
             buildTile(
               Icons.location_on_outlined,
               "Saved Address",
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AddressPage(),
+                  ),
+                );
+              },
             ),
 
             buildTile(
