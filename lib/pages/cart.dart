@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:food_delivery_app/widget/widget_support.dart';
+import 'package:food_delivery_app/services/shared_pref.dart';
+import 'package:food_delivery_app/pages/order.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -11,7 +13,7 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-
+  bool isPlacingOrder = false;
   final String userId =
       FirebaseAuth.instance.currentUser!.uid;
 
@@ -33,7 +35,111 @@ class _CartPageState extends State<CartPage> {
       "total": price * newQuantity,
     });
   }
+  
+Future<void> placeOrder() async {
+  if (isPlacingOrder) return;
 
+  try {
+    setState(() {
+      isPlacingOrder = true;
+    });
+
+    QuerySnapshot cartSnapshot = await FirebaseFirestore.instance
+        .collection("users")
+        .doc(userId)
+        .collection("cart")
+        .get();
+
+    if (cartSnapshot.docs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your cart is empty"),
+        ),
+      );
+
+      setState(() {
+        isPlacingOrder = false;
+      });
+
+      return;
+    }
+
+    List<Map<String, dynamic>> items = [];
+    double subtotal = 0;
+
+    for (var doc in cartSnapshot.docs) {
+      items.add({
+        "name": doc["name"],
+        "image": doc["image"],
+        "price": doc["price"],
+        "detail": doc["detail"],
+        "quantity": doc["quantity"],
+        "total": doc["total"],
+      });
+
+      subtotal += (doc["total"] as num).toDouble();
+    }
+
+    double deliveryFee = 40;
+    double finalTotal = subtotal + deliveryFee;
+
+    String orderId =
+        FirebaseFirestore.instance.collection("orders").doc().id;
+
+    await FirebaseFirestore.instance
+        .collection("orders")
+        .doc(orderId)
+        .set({
+      "orderId": orderId,
+      "userId": userId,
+      "userName": await SharedPreferenceHelper().getUserName(),
+      "userEmail": await SharedPreferenceHelper().getUserEmail(),
+      "items": items,
+      "subtotal": subtotal,
+      "deliveryFee": deliveryFee,
+      "totalAmount": finalTotal,
+      "status": "Pending",
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+
+    // Clear Cart
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (var doc in cartSnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    await batch.commit();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Order placed successfully!"),
+      ),
+    );
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const OrdersPage(),
+      ),
+    );
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString()),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        isPlacingOrder = false;
+      });
+    }
+  }
+}
+ 
   /// DELETE ITEM
   Future deleteItem(String docId) async {
 
@@ -462,34 +568,36 @@ class _CartPageState extends State<CartPage> {
           SizedBox(height: 30),
 
           /// CHECKOUT BUTTON
-          Container(
-            width: double.infinity,
-
-            padding: EdgeInsets.symmetric(
-              vertical: 18,
-            ),
-
-            decoration: BoxDecoration(
-              color: Color(0xFFff5c30),
-
-              borderRadius:
-                  BorderRadius.circular(
-                      18),
-            ),
-
-            child: Center(
-              child: Text(
-                "Proceed To Checkout",
-
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight:
-                      FontWeight.bold,
-                ),
+         GestureDetector(
+  onTap: isPlacingOrder ? null : placeOrder,
+  child: Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    decoration: BoxDecoration(
+      color: const Color(0xFFff5c30),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Center(
+      child: isPlacingOrder
+          ? const SizedBox(
+              width: 25,
+              height: 25,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 3,
+              ),
+            )
+          : const Text(
+              "Proceed To Checkout",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          )
+    ),
+  ),
+)
         ],
       ),
     );

@@ -41,12 +41,13 @@ class _SignUpState extends State<SignUp> {
 
       String Id = randomAlphaNumeric(10);
 
-      Map<String, dynamic> addUserInfo = {
-        "Name": namecontroller.text,
-        "Email": mailcontroller.text,
-        "Wallet": "0",
-        "Id": Id,
-      };
+    Map<String, dynamic> addUserInfo = {
+  "Name": namecontroller.text,
+  "Email": mailcontroller.text,
+  "Wallet": "0",
+  "Id": Id,
+  "Profile": "",
+};
 
       await DatabaseMethods().addUserDetail(addUserInfo, Id);
 

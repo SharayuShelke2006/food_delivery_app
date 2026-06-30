@@ -4,6 +4,10 @@ import 'package:food_delivery_app/pages/bottomnav.dart';
 import 'package:food_delivery_app/pages/forgotpassword.dart';
 import 'package:food_delivery_app/pages/signup.dart';
 import 'package:food_delivery_app/widget/widget_support.dart';
+import 'package:food_delivery_app/admin/admin_login.dart';
+import 'package:food_delivery_app/services/database.dart';
+import 'package:food_delivery_app/services/shared_pref.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -31,6 +35,22 @@ class _LoginState extends State<Login> {
         email: email,
         password: password,
       );
+QuerySnapshot snapshot =
+    await DatabaseMethods().getUserByEmail(email);
+
+var data = snapshot.docs.first;
+
+await SharedPreferenceHelper()
+    .saveUserId(data["Id"]);
+
+await SharedPreferenceHelper()
+    .saveUserName(data["Name"]);
+
+await SharedPreferenceHelper()
+    .saveUserEmail(data["Email"]);
+
+await SharedPreferenceHelper()
+    .saveUserProfile(data["Profile"] ?? "");
 
       Navigator.pushReplacement(
         context,
@@ -117,62 +137,6 @@ class _LoginState extends State<Login> {
               ],
             ),
 
-            /// ADMIN BUTTON
-            Positioned(
-              top: 15,
-              right: 15,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/adminLogin',
-                  );
-                },
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(
-                            30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize:
-                        MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons
-                            .admin_panel_settings_outlined,
-                        color:
-                            Color(0xFFff5c30),
-                        size: 18,
-                      ),
-                      SizedBox(width: 5),
-                      Text(
-                        "Admin",
-                        style: TextStyle(
-                          color:
-                              Color(0xFFff5c30),
-                          fontWeight:
-                              FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
             /// CONTENT
             SingleChildScrollView(
               padding: EdgeInsets.only(
@@ -191,6 +155,7 @@ class _LoginState extends State<Login> {
                   ),
                   child: Column(
                     children: [
+
                       SizedBox(height: 40),
 
                       /// LOGO
@@ -416,6 +381,54 @@ class _LoginState extends State<Login> {
                       ),
 
                       SizedBox(height: 30),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            /// ADMIN BUTTON
+            Positioned(
+              top: 15,
+              right: 15,
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/adminLogin',
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.admin_panel_settings_outlined,
+                        color: Color(0xFFff5c30),
+                        size: 18,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        "Admin",
+                        style: TextStyle(
+                          color: Color(0xFFff5c30),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
