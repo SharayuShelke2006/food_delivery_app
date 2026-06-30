@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:food_delivery_app/widget/widget_support.dart';
 import 'package:food_delivery_app/services/shared_pref.dart';
 import 'package:food_delivery_app/pages/order.dart';
+import 'package:food_delivery_app/pages/select_address_dialog.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -43,6 +44,15 @@ Future<void> placeOrder() async {
     setState(() {
       isPlacingOrder = true;
     });
+    final address =
+    await showDialog<Map<String, dynamic>>(
+  context: context,
+  builder: (_) => const SelectAddressDialog(),
+);
+
+if (address == null) {
+  return;
+}
 
     QuerySnapshot cartSnapshot = await FirebaseFirestore.instance
         .collection("users")
@@ -75,6 +85,7 @@ Future<void> placeOrder() async {
         "detail": doc["detail"],
         "quantity": doc["quantity"],
         "total": doc["total"],
+        
       });
 
       subtotal += (doc["total"] as num).toDouble();
@@ -99,6 +110,7 @@ Future<void> placeOrder() async {
       "deliveryFee": deliveryFee,
       "totalAmount": finalTotal,
       "status": "Pending",
+      "deliveryAddress": address,
       "createdAt": FieldValue.serverTimestamp(),
     });
 
